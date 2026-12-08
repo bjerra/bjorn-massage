@@ -30,7 +30,7 @@ type Strings = {
 };
 
 const CAUTION =
-    'Ingen undersökning. Kartan säger inte vad just din smärta beror på. Vid svår, ihållande eller oförklarad smärta, kontakta vården.';
+    'Kartan säger inte vad just din smärta beror på. Vid svår, ihållande eller oförklarad smärta, kontakta vården.';
 
 let catalog: RomCatalog | null = null;
 let ready: Promise<void> | null = null;
