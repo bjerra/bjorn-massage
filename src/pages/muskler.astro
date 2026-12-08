@@ -4,7 +4,7 @@ import MapTabs from '../components/MapTabs.astro';
 import '../styles/muscle-page.css';
 
 const description =
-    'Latinska namn, ursprung, fäste och vilken rörelse muskeln brukar delta i.';
+    'Latinska namn, ursprung, fäste och vilken rörelse muskeln brukar delta i. Till exempel muskler som arbetar när du sitter vid ett skrivbord.';
 ---
 
 <Layout title="Muskler – ursprung och fäste – BjörnMassage" description={description}>
@@ -14,7 +14,10 @@ const description =
     <header class="map-page-head">
         <h1>Muskler</h1>
     </header>
-    <p class="map-lede">Latinska namn, ursprung, fäste och vilken rörelse muskeln brukar delta i.</p>
+    <p class="map-lede">
+        Latinska namn, ursprung, fäste och vilken rörelse muskeln brukar delta i. Till exempel muskler som arbetar när du sitter vid ett skrivbord.
+        Områden där det känns finns under <a href="/triggerpunkter">triggerpunkter</a>, rörelser under <a href="/rom">rörlighet</a> och stretch under <a href="/ovningar">övningar</a>.
+    </p>
     <MapTabs />
 
     <div class="trigger-map muscle-page">

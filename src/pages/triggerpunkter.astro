@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import MapTabs from '../components/MapTabs.astro';
 
 const description =
-    'Triggerpunkter. Områden och latinska muskelnamn. Kartan är ingen undersökning.';
+    'Områden och latinska muskelnamn, till exempel i nacke och axlar hos den som sitter vid ett skrivbord. Kartan är ingen undersökning.';
 ---
 
 <Layout title="Triggerpunkter – BjörnMassage" description={description}>
@@ -13,7 +13,10 @@ const description =
     <header class="map-page-head">
         <h1>Triggerpunkter</h1>
     </header>
-    <p class="map-lede">Områden och latinska muskelnamn. Kartan är ingen undersökning.</p>
+    <p class="map-lede">
+        Områden och latinska muskelnamn, till exempel i nacke och axlar hos den som sitter vid ett skrivbord. Kartan är ingen undersökning.
+        Ursprung och fäste finns under <a href="/muskler">muskler</a>, och rörelser under <a href="/rom">rörlighet</a>.
+    </p>
     <MapTabs />
 
     <div class="trigger-map">

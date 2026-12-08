@@ -5,17 +5,20 @@ import '../styles/exercises.css';
 import '../styles/muscle-modal.css';
 
 const description =
-    'Stretch- och styrkeövningar att slå upp efter muskel. Latinska muskelnamn. Allmänna förslag, inte en behandlingsplan.';
+    'Stretch och styrka att slå upp efter muskel. Allmänna förslag för den som sitter vid ett skrivbord, inte en behandlingsplan.';
 ---
 
-<Layout title="Övningar – BjörnMassage" description={description}>
+<Layout title="Övningar – stretch och styrka – BjörnMassage" description={description}>
     <link slot="head" rel="stylesheet" href="/bodymap/bodymap.css" />
     <link slot="head" rel="stylesheet" href="/bodymap/site-theme.css" />
 
     <header class="map-page-head">
         <h1>Övningar</h1>
     </header>
-    <p class="ex-lead">Välj en muskel på kartan, eller sök på övningens namn.</p>
+    <p class="ex-lead">
+        Stretch och styrka att slå upp efter muskel. Allmänna förslag för den som sitter vid ett skrivbord, inte en behandlingsplan.
+        Namn, ursprung och fäste finns under <a href="/muskler">muskler</a>, och områden under <a href="/triggerpunkter">triggerpunkter</a>.
+    </p>
     <MapTabs />
 
     <section class="ex-search" aria-label="Sök övning">

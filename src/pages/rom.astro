@@ -6,17 +6,20 @@ import '../styles/muscle-modal.css';
 import '../styles/exercises.css';
 
 const description =
-    'ROM – rörelser och muskler. Välj en led och se muskler som vanligtvis arbetar. Listan är ingen undersökning.';
+    'Rörelser och muskler för den som sitter mycket. ROM är det korta namnet. Välj en led, sedan en rörelse. Listan är ingen undersökning.';
 ---
 
-<Layout title="ROM – rörelser och muskler" description={description}>
+<Layout title="Rörlighet – rörelser och muskler – BjörnMassage" description={description}>
     <link slot="head" rel="stylesheet" href="/bodymap/bodymap.css" />
     <link slot="head" rel="stylesheet" href="/bodymap/site-theme.css" />
 
     <header class="map-page-head">
-        <h1>ROM</h1>
+        <h1>Rörlighet</h1>
     </header>
-    <p class="rom-lede">Rörelser och muskler. Välj en led, sedan en rörelse.</p>
+    <p class="rom-lede">
+        Rörelser och muskler för den som sitter mycket. ROM är det korta namnet. Välj en led, sedan en rörelse. Listan är ingen undersökning.
+        Namn, ursprung och fäste finns under <a href="/muskler">muskler</a>.
+    </p>
     <MapTabs />
 
     <div class="rom" data-rom>

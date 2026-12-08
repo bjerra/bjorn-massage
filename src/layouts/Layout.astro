@@ -19,7 +19,8 @@ interface Props {
 
 const { title, description, path = Astro.url.pathname, noindex = false, bleed = false } = Astro.props;
 const site = 'https://bjornmassage.se';
-const canonical = new URL(path, site).href;
+const canonicalPath = path.split('?')[0].split('#')[0];
+const canonical = new URL(canonicalPath, site).href;
 const ogImage = `${site}/og.jpg`;
 ---
 
