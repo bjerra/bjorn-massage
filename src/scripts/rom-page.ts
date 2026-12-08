@@ -1,3 +1,4 @@
+import { muscleBelongsToMovement, muscleIdFromUrl } from '../data/muscle-query';
 import { attachRomAnalysis } from '../data/rom-analysis';
 import { installMuscleModal, openMuscleModal } from './muscle-modal';
 import {
@@ -25,6 +26,7 @@ type MapApi = {
     setMode: (mode: string) => void;
     setMovementHighlight: (paint: { prime: string[]; synergist: string[] } | null) => void;
     selectMuscle: (id: string | null) => void;
+    _render: () => void;
     clear: (opts?: { scroll?: boolean; history?: boolean }) => void;
     activeView: string;
     setActiveView: (view: string) => void;
@@ -120,8 +122,14 @@ function writeUrl(push: boolean) {
     if (state.group) params.set('led', state.group);
     if (state.slug) params.set('rorelse', state.slug);
     if (state.muscle) params.set('muskel', state.muscle);
+    const hashParams = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    const movement = currentMovement();
+    if (movement) hashParams.set('movement', `${movement.source}.${movement.movementId}`);
+    else hashParams.delete('movement');
+    hashParams.delete('muscle');
+    const hash = hashParams.toString();
     const query = params.toString();
-    const next = location.pathname + (query ? `?${query}` : '') + location.hash;
+    const next = location.pathname + (query ? '?' + query : '') + (hash ? '#' + hash : '');
     const current = location.pathname + location.search + location.hash;
     if (next === current) return;
     const historyState = { led: state.group, rorelse: state.slug, muskel: state.muscle };
@@ -158,17 +166,28 @@ function paint(movement: RomMovement | null) {
     if (!state.pinnedView) map.setActiveView(preferredView(movement));
 }
 
-function focusMuscle(id: string, push: boolean) {
+function showMuscleOnMap(movement: RomMovement | null) {
     const map = state.map;
-    state.muscle = id;
     if (!map) return;
-    state.lock = true;
-    if (id) map.selectMuscle(id);
-    else if (map.sel) {
+    const show = Boolean(state.muscle && muscleBelongsToMovement(movement, state.muscle) && !phoneLayout());
+    if (show) {
+        if (map.sel?.type === 'muscle' && map.sel.id === state.muscle) return;
+        state.lock = true;
+        map.selectMuscle(state.muscle);
+        state.lock = false;
+        return;
+    }
+    if (map.sel) {
+        state.lock = true;
         map.sel = null;
         map._render();
+        state.lock = false;
     }
-    state.lock = false;
+}
+
+function focusMuscle(id: string, push: boolean) {
+    state.muscle = id;
+    showMuscleOnMap(currentMovement());
     writeUrl(push);
     render();
     placeRail();
@@ -178,23 +197,14 @@ function choose(group: string, slug: string, muscle: string, push: boolean) {
     const movement = state.catalog ? movementByQuery(state.catalog, group, slug) : null;
     state.group = movement ? group : group && state.catalog?.groups.some((item) => item.id === group) ? group : '';
     state.slug = movement ? slug : '';
-    state.muscle = movement ? muscle : '';
+    state.muscle = muscle;
     state.phoneList = state.group ? 'moves' : 'joints';
     if (!movement) state.pinnedView = false;
     hideSuggest();
     const input = document.getElementById('rom-q') as HTMLInputElement | null;
     if (input) input.value = '';
     paint(movement);
-    if (!phoneLayout() && movement && state.muscle && state.map) {
-        state.lock = true;
-        state.map.selectMuscle(state.muscle);
-        state.lock = false;
-    } else if (state.map?.sel) {
-        state.lock = true;
-        state.map.sel = null;
-        state.map._render();
-        state.lock = false;
-    }
+    showMuscleOnMap(movement);
     writeUrl(push);
     render();
     placeRail();
@@ -218,7 +228,7 @@ function movementButton(item: RomMovement, parent: HTMLElement) {
     }
     button.addEventListener('click', () => {
         state.pinnedView = false;
-        choose(item.groupId, item.slug, '', true);
+        choose(item.groupId, item.slug, state.muscle, true);
     });
 }
 
@@ -234,7 +244,7 @@ function renderPhoneList(rail: HTMLElement, catalog: RomCatalog) {
             text(item.label, button);
             button.addEventListener('click', () => {
                 state.pinnedView = false;
-                choose(item.id, '', '', true);
+                choose(item.id, '', state.muscle, true);
             });
         });
         return;
@@ -243,7 +253,7 @@ function renderPhoneList(rail: HTMLElement, catalog: RomCatalog) {
     text('← Leder', back);
     back.addEventListener('click', () => {
         state.pinnedView = false;
-        choose('', '', '', true);
+        choose('', '', state.muscle, true);
     });
     const list = el('ul', { class: 'rom-moves' }, rail);
     catalog.movements.filter((item) => item.groupId === group.id).forEach((item) => {
@@ -287,7 +297,7 @@ function markFocus() {
     root.querySelectorAll('.rom-focus, .rom-dim').forEach((node) => {
         node.classList.remove('rom-focus', 'rom-dim');
     });
-    if (!phoneLayout() || !state.muscle || !currentMovement()) return;
+    if (!phoneLayout() || !muscleBelongsToMovement(currentMovement(), state.muscle)) return;
     const group = muscleGroup(state.muscle);
     (['front', 'back'] as const).forEach((view) => {
         state.map?.muscleEls[view][group]?.classList.add('rom-focus');
@@ -463,13 +473,13 @@ function renderRail() {
         text(group.label, button);
         button.addEventListener('click', () => {
             if (state.group === group.id && !state.slug) {
-                choose('', '', '', true);
+                choose('', '', state.muscle, true);
                 return;
             }
             const movement = currentMovement();
             if (movement && movement.groupId === group.id) return;
             state.pinnedView = false;
-            choose(group.id, '', '', true);
+            choose(group.id, '', state.muscle, true);
         });
         rail.appendChild(button);
     });
@@ -545,7 +555,7 @@ function render() {
                 }
                 button.addEventListener('click', () => {
                     state.pinnedView = false;
-                    choose(item.groupId, item.slug, '', true);
+                    choose(item.groupId, item.slug, state.muscle, true);
                 });
             });
     }
@@ -570,7 +580,7 @@ function render() {
         renderRole(result, 'Primära', parts.listPrime, 'prime');
         renderRole(result, 'Synergister', parts.listSyn, 'syn');
 
-        if (state.muscle) {
+        if (state.muscle && muscleBelongsToMovement(movement, state.muscle)) {
             const picked = el('div', { class: 'rom-picked' }, result);
             const label = el('p', { class: 'rom-kicker' }, picked);
             text('Vald muskel', label);
@@ -666,7 +676,7 @@ function renderSuggest() {
         text(`${item.groupLabel}: ${item.term} – ${item.gloss}`, button);
         button.addEventListener('click', () => {
             state.pinnedView = false;
-            choose(item.groupId, item.slug, '', true);
+            choose(item.groupId, item.slug, state.muscle, true);
         });
     });
     list.hidden = false;
@@ -702,7 +712,7 @@ function wireSearch() {
         if (!state.hits.length) return;
         const item = state.hits[state.active >= 0 ? state.active : 0];
         state.pinnedView = false;
-        choose(item.groupId, item.slug, '', true);
+        choose(item.groupId, item.slug, state.muscle, true);
     });
     input.addEventListener('input', () => renderSuggest());
     input.addEventListener('keydown', (event) => {
@@ -719,7 +729,7 @@ function wireSearch() {
             event.preventDefault();
             const item = state.hits[state.active >= 0 ? state.active : 0];
             state.pinnedView = false;
-            choose(item.groupId, item.slug, '', true);
+            choose(item.groupId, item.slug, state.muscle, true);
         }
     });
     suggest.addEventListener('mousedown', (event) => event.preventDefault());
@@ -727,27 +737,27 @@ function wireSearch() {
 
 function readInitial() {
     const params = new URLSearchParams(location.search);
+    const hashParams = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    const muscle = muscleIdFromUrl(location.search, location.hash);
     const source = params.get('kalla') || '';
-    const hash = /^#movement=([A-Za-z]+)\.([A-Za-z]+)/.exec(location.hash || '');
-    const raw = source || (hash ? `${hash[1]}.${hash[2]}` : '');
+    const raw = source || hashParams.get('movement') || '';
     if (raw && state.catalog) {
         const dot = raw.indexOf('.');
         const found = dot > 0 ? movementBySource(state.catalog, raw.slice(0, dot), raw.slice(dot + 1)) : null;
         if (found) {
             state.group = found.groupId;
             state.slug = found.slug;
-            state.muscle = '';
+            state.muscle = muscle;
             state.phoneList = 'moves';
             return;
         }
     }
     state.group = params.get('led') || '';
     state.slug = params.get('rorelse') || '';
-    state.muscle = params.get('muskel') || '';
+    state.muscle = muscle;
     if (!movementByQuery(state.catalog!, state.group, state.slug)) {
         if (!state.catalog!.groups.some((group) => group.id === state.group)) state.group = '';
         state.slug = '';
-        state.muscle = '';
     }
     state.phoneList = state.group ? 'moves' : 'joints';
 }
@@ -794,19 +804,23 @@ export async function startRom() {
     readInitial();
     const movement = currentMovement();
     paint(movement);
-    if (!phoneLayout() && movement && state.muscle) {
-        state.lock = true;
-        map.selectMuscle(state.muscle);
-        state.lock = false;
-    }
+    showMuscleOnMap(movement);
     writeUrl(false);
     render();
     map.root.addEventListener('bodymap-change', () => {
         if (state.lock || !state.map) return;
         const id = state.map.sel && state.map.sel.type === 'muscle' ? state.map.sel.id : '';
+        if (!id && state.muscle && !muscleBelongsToMovement(currentMovement(), state.muscle)) return;
         if (id === state.muscle) return;
         state.muscle = id;
         writeUrl(true);
+        const movementNow = currentMovement();
+        if (id && !muscleBelongsToMovement(movementNow, id)) {
+            state.lock = true;
+            state.map.sel = null;
+            state.map._render();
+            state.lock = false;
+        }
         render();
         placeRail();
     });
@@ -821,16 +835,7 @@ export async function startRom() {
         state.pinnedView = false;
         const next = currentMovement();
         paint(next);
-        if (!phoneLayout() && next && state.muscle && state.map) {
-            state.lock = true;
-            state.map.selectMuscle(state.muscle);
-            state.lock = false;
-        } else if (state.map?.sel) {
-            state.lock = true;
-            state.map.sel = null;
-            state.map._render();
-            state.lock = false;
-        }
+        showMuscleOnMap(next);
         render();
         placeRail();
     });
