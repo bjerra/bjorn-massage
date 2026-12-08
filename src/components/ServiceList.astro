@@ -1,7 +1,8 @@
 ---
 import servicesData from '../data/services.json';
+import { sortServices } from '../data/sort-services.mjs';
 
-const services = servicesData.services;
+const services = sortServices(servicesData.services);
 
 function priceText(service: (typeof services)[number], label = service.priceLabel) {
     if (service.hidePrice) return '';

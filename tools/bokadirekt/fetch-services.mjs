@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sortServices } from '../../src/data/sort-services.mjs';
 
 const PLACE_URL = 'https://www.bokadirekt.se/places/neoskin-39252';
 const EMPLOYEE_ID = '315850';
@@ -187,7 +188,8 @@ function summarize(description) {
 }
 
 /**
- * Björn's active services, in Bokadirekt category order.
+ * Björn's active services, sorted by duration (shortest first), then by
+ * ordinary price. The page does not render category headings.
  * Services listed on the employee but missing from the catalog are skipped.
  */
 export function servicesFromState(state, nowMs = Date.now()) {
@@ -296,7 +298,7 @@ export function servicesFromState(state, nowMs = Date.now()) {
         placeSlug,
         employeeId: Number(EMPLOYEE_ID),
         employeeName: name,
-        services
+        services: sortServices(services)
     };
 }
 

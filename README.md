@@ -18,7 +18,7 @@ Hero-bilden är `src/assets/hero.jpg`, ett foto av behandlingsrummet på Neoskin
 
 ## Massage prices from Bokadirekt
 
-The treatment list on the homepage is built from Björn's listing at Neoskin (Bokadirekt place `39252`, employee `315850`). There is no public API. Each production build makes one request to the place page, reads `window.__PRELOADED_STATE__`, and keeps Björn's active services in Bokadirekt's category order.
+The treatment list on the homepage is built from Björn's listing at Neoskin (Bokadirekt place `39252`, employee `315850`). There is no public API. Each production build makes one request to the place page, reads `window.__PRELOADED_STATE__`, and keeps Björn's active services. The homepage shows one list, without category headings. That list is sorted by duration, shortest first, then by ordinary price when two treatments take the same time. Durations are parsed as minutes from the label (for example `25 min`), and the same sort runs when the page is rendered, so a new treatment stays in place even if the snapshot was appended out of order.
 
 `src/data/services.json` is the committed snapshot. If the request fails, times out after 10 seconds, or the page no longer contains his services, the build logs a warning and uses that file. The list is never left empty because of a failed fetch. Run `npm run services` to refresh the snapshot locally and commit it when the prices change and you want the fallback updated.
 
