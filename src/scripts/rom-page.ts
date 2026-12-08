@@ -567,7 +567,7 @@ function render() {
         const title = el('h3', null, result);
         text(`${movement.term} – ${movement.gloss}`, title);
         const caution = el('p', { class: 'rom-caution' }, result);
-        text('Muskler som vanligtvis arbetar i rörelsen. Listan är ingen undersökning.', caution);
+        text('Muskler som vanligtvis arbetar i rörelsen.', caution);
         const key = el('p', { class: 'rom-key' }, result);
         const primeKey = el('span', null, key);
         el('i', { class: 'rom-swatch rom-swatch-prime', 'aria-hidden': 'true' }, primeKey);

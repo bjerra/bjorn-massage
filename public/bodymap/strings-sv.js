@@ -43,7 +43,7 @@ window.BODYMAP_STRINGS = {
                     return v === 'front' ? 'framifrån' : 'bakifrån';
                 },
                 disclaimer:
-                    'Ingen undersökning. Kartan säger inte vad just din smärta beror på. Vid svår, ihållande eller oförklarad smärta, kontakta vården.',
+                    'Kartan säger inte vad just din smärta beror på. Vid svår, ihållande eller oförklarad smärta, kontakta vården.',
                 muscles: {
                     masseter: 'Masseter',
                     lateral_pterygoid: 'Pterygoideus lateralis',
