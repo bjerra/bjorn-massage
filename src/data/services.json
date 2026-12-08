@@ -7,23 +7,6 @@
   "employeeName": "Björn",
   "services": [
     {
-      "id": 3347908,
-      "name": "Klassisk Massage Fokus",
-      "price": 595,
-      "priceLabel": "595 kr",
-      "durationSeconds": 2400,
-      "durationLabel": "25 min",
-      "description": "Klassisk massage med fokus på t.ex nacke eller ländrygg. Glöm inte bort att använda ditt friskvårdsbidrag hos oss.",
-      "summary": "Klassisk massage med fokus på t.ex nacke eller ländrygg. Glöm inte bort att använda ditt friskvårdsbidrag hos oss.",
-      "slug": "klassisk-massage-fokus",
-      "showFrom": false,
-      "hidePrice": false,
-      "hideDuration": false,
-      "category": "Massage",
-      "bookingUrl": "https://www.bokadirekt.se/boka-tjanst/neoskin-39252/klassisk-massage-fokus-3347908",
-      "campaign": null
-    },
-    {
       "id": 3387452,
       "name": "Drop in massage",
       "price": 295,
@@ -38,6 +21,23 @@
       "hideDuration": false,
       "category": "Massage",
       "bookingUrl": "https://www.bokadirekt.se/boka-tjanst/neoskin-39252/drop-in-massage-3387452",
+      "campaign": null
+    },
+    {
+      "id": 3347908,
+      "name": "Klassisk Massage Fokus",
+      "price": 595,
+      "priceLabel": "595 kr",
+      "durationSeconds": 2400,
+      "durationLabel": "25 min",
+      "description": "Klassisk massage med fokus på t.ex nacke eller ländrygg. Glöm inte bort att använda ditt friskvårdsbidrag hos oss.",
+      "summary": "Klassisk massage med fokus på t.ex nacke eller ländrygg. Glöm inte bort att använda ditt friskvårdsbidrag hos oss.",
+      "slug": "klassisk-massage-fokus",
+      "showFrom": false,
+      "hidePrice": false,
+      "hideDuration": false,
+      "category": "Massage",
+      "bookingUrl": "https://www.bokadirekt.se/boka-tjanst/neoskin-39252/klassisk-massage-fokus-3347908",
       "campaign": null
     },
     {
