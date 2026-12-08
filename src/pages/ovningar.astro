@@ -60,17 +60,24 @@ const description =
     <script is:inline>
         (function () {
             var params = new URLSearchParams(location.search);
-            var muscle = params.get('muskel');
-            var zone = params.get('zon');
-            var ovning = params.get('ovning');
-            if (!muscle && !zone && !ovning) return;
-            if (/(?:^#|&)(?:muscle|zone|ex)=/.test(location.hash)) return;
-            var bits = [];
-            if (zone) bits.push('zone=' + encodeURIComponent(zone));
-            if (muscle) bits.push('muscle=' + encodeURIComponent(muscle));
-            if (ovning) bits.push('ex=' + encodeURIComponent(ovning));
-            var hash = '#' + bits.join('&');
-            history.replaceState(null, '', location.pathname + location.search + hash);
+            var hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+            var fromHash = hash.get('muscle') || hash.get('muskel') || '';
+            var id = fromHash || params.get('muskel') || '';
+            if (id && !/^[\w-]+$/.test(id)) id = '';
+            if (id) params.set('muskel', id);
+            var zone = hash.get('zone') || params.get('zon') || '';
+            var ovning = hash.get('ex') || params.get('ovning') || '';
+            if (zone) hash.set('zone', zone);
+            if (id && hash.get('muscle') !== id) {
+                hash.delete('muskel');
+                hash.set('muscle', id);
+            }
+            if (ovning && !hash.get('ex')) hash.set('ex', ovning);
+            var query = params.toString();
+            var nextHash = hash.toString();
+            var next = location.pathname + (query ? '?' + query : '') + (nextHash ? '#' + nextHash : '');
+            var current = location.pathname + location.search + location.hash;
+            if (next !== current) history.replaceState(null, '', next);
         })();
         window.EXERCISE_PAGE = true;
     </script>

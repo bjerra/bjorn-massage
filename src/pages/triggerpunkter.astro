@@ -24,11 +24,11 @@ const description =
             var params = new URLSearchParams(location.search);
             var rawHash = location.hash || '';
             if (params.get('lage') === 'rorelser' || rawHash === '#rorelser') {
-                location.replace('/rom');
+                location.replace('/rom' + location.search);
                 return;
             }
             if (/^#movement=[A-Za-z]+\.[A-Za-z]+/.test(rawHash)) {
-                location.replace('/rom' + rawHash);
+                location.replace('/rom' + location.search + rawHash);
                 return;
             }
             var hash = new URLSearchParams(rawHash.replace(/^#/, ''));
@@ -50,4 +50,8 @@ const description =
     <script is:inline src="/bodymap/bodymap-data.js" defer></script>
     <script is:inline src="/bodymap/bodymap-zones.js" defer></script>
     <script is:inline src="/bodymap/bodymap.js" defer></script>
+    <script>
+        import { bindMuscleQuery } from '../scripts/trigger-query';
+        bindMuscleQuery(document.querySelector('[data-bodymap]'));
+    </script>
 </Layout>
