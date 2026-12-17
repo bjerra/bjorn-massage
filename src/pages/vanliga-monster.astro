@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MapTabs from '../components/MapTabs.astro';
+import { PATTERNS } from '../data/patterns';
+import catalog from '../../public/movements/data.json';
+import exerciseIndex from '../../public/exercises/index.json';
+import '../styles/patterns.css';
+
+const description =
+    'Fyra mönster som brukar beskrivas kring nacke, axlar och bäcken. De kommer från Jandas modeller, och forskningen om hållning och smärta är blandad.';
+
+const latin = new Map(catalog.muscles.map((muscle) => [muscle.id, muscle.latinName]));
+const exercises = new Map(exerciseIndex.exercises.map((exercise) => [exercise.id, exercise]));
+
+const patterns = PATTERNS.map((pattern) => ({
+    ...pattern,
+    tight: pattern.tight.map((id) => ({ id, name: latin.get(id) || id })),
+    weak: pattern.weak.map((id) => ({ id, name: latin.get(id) || id })),
+    exercises: pattern.exercises.map((item) => {
+        const exercise = exercises.get(item.id);
+        const tagged = (exercise?.muscleIds || []).filter((id) =>
+            [...pattern.tight, ...pattern.weak].includes(id)
+        );
+        return {
+            ...item,
+            name: exercise?.name_sv || item.id,
+            muscles: tagged.map((id) => latin.get(id) || id)
+        };
+    })
+}));
+---
+
+<Layout title="Vanliga mönster – BjörnMassage" description={description}>
+    <header class="map-page-head">
+        <h1>Vanliga mönster</h1>
+    </header>
+    <p class="map-lede">
+        {description} Musklerna går att slå upp under <a href="/muskler">muskler</a>.
+    </p>
+    <MapTabs />
+
+    <ol class="pattern-list">
+        {
+            patterns.map((pattern) => (
+                <li class="pattern" id={pattern.id}>
+                    <h2>{pattern.title}</h2>
+                    <p class="pattern-text">{pattern.text}</p>
+                    <div class="pattern-cols">
+                        <div>
+                            <h3>Ofta nämnda som spända</h3>
+                            <ul class="pattern-muscles">
+                                {pattern.tight.map((muscle) => (
+                                    <li>
+                                        <a href={`/muskler?muskel=${encodeURIComponent(muscle.id)}`}>{muscle.name}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <div>
+                            <h3>Ofta nämnda som svaga</h3>
+                            <ul class="pattern-muscles">
+                                {pattern.weak.map((muscle) => (
+                                    <li>
+                                        <a href={`/muskler?muskel=${encodeURIComponent(muscle.id)}`}>{muscle.name}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                    <h3>Övningar som finns kopplade</h3>
+                    <ul class="pattern-exercises">
+                        {pattern.exercises.map((exercise) => (
+                            <li>
+                                <a
+                                    href={`/ovningar?muskel=${encodeURIComponent(exercise.muscleId)}&ovning=${encodeURIComponent(exercise.id)}`}
+                                >
+                                    {exercise.name}
+                                </a>
+                                <span>
+                                    {' '}
+                                    — {exercise.muscles.join(', ')}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </li>
+            ))
+        }
+    </ol>
+</Layout>

@@ -1,0 +1,67 @@
+.pattern-list {
+    display: grid;
+    gap: 2.5rem;
+    margin: 2rem 0 3rem;
+    padding: 0;
+    list-style: none;
+}
+
+.pattern {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+}
+
+.pattern h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.7rem, 3vw, 2.15rem);
+    font-weight: 400;
+    line-height: 1.15;
+}
+
+.pattern-text {
+    max-width: 40rem;
+    margin: 0.55rem 0 0;
+}
+
+.pattern-cols {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.15rem;
+}
+
+.pattern h3 {
+    margin: 0 0 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.pattern-muscles,
+.pattern-exercises {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pattern-muscles li + li,
+.pattern-exercises li + li {
+    margin-top: 0.35rem;
+}
+
+.pattern > h3 {
+    margin-top: 1.25rem;
+}
+
+.pattern-exercises {
+    margin-top: 0.45rem;
+}
+
+@media (min-width: 700px) {
+    .pattern-cols {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+}
